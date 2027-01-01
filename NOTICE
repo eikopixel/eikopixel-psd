@@ -41,6 +41,29 @@ PhotoCraft / EffectCraft contributors), under the same MIT OR Apache-2.0 terms.
 
 The synthetic ATN fixtures under tests/fixtures/atn/ are original test data,
 licensed MIT OR Apache-2.0 (see tests/fixtures/atn/README.md).
+The synthetic PSD/PSB smoke fixtures are generated at test time by the crate's
+testgen code; no binary fixture files are committed.
+
+Test corpus (not distributed)
+
+The real-file test corpus is not included in this repository. scripts/fetch-corpus.sh
+fetches it into the gitignored corpus/ directory from these upstreams, keeps their
+licence and notice files next to the fetched files (as entries of the SHA-256
+manifests under scripts/corpus/), and writes a SOURCES.md with the pins:
+- storytold/photocraft-corpus, photoshop/ at 5a875c6fffc8746d406af1e2d905843522093a54:
+  MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team and the PhotoCraft contributors
+  (LICENSE-MIT, LICENSE-APACHE, NOTICE, README.md).
+- psd-tools/psd-tools, tests/psd_files at 96eb134c17b2c65edf4c4151c0f00b802ada86c2:
+  MIT, Copyright (c) 2019 Kota Yamaguchi (LICENSE).
+- Agamnentzar/ag-psd, test/ at 387049670cb89b88fb8fe1b7c01aeacf98dd2e3b:
+  MIT, Copyright (c) 2016 Agamnentzar (LICENSE).
+- Photoshop Actions (.atn) sets in corpus/atn: sbaril/Photoshop-Scripts (MIT),
+  bjango/Bjango-Actions (BSD), BKWLD/photoshop-actions (MIT), mrijk/atntools (MIT),
+  damsmcfly/photoshop-cleaner-trimmer (Unlicense), uclagamelab/AlphaUtilityAdditions
+  (BSD-2-Clause), overbyte/photoshop-gif-creator-script (MIT); each in its own folder
+  with its licence file.
+The committed manifest and baseline files under scripts/corpus/ and tests/corpus/
+contain only file paths, SHA-256/derived hashes, counts and projection summaries.
 
 Clean-room provenance: craft-psd is a clean-room implementation from Adobe's
 public "Photoshop File Formats Specification". Where that specification is

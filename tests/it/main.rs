@@ -7,6 +7,8 @@ mod builder;
 mod caller_limits;
 mod corpus;
 mod corpus_atn;
+mod corpus_harness;
+mod corpus_smoke;
 mod layer_block_order;
 mod malformed;
 mod merged_recovery;
@@ -15,13 +17,17 @@ mod roundtrip;
 mod swatch_malformed;
 mod tree;
 
-/// A directory of the real-file corpus (feature `corpus`): under `CRAFT_PSD_CORPUS` when set (a
+/// The root of the real-file corpus (feature `corpus`): under `CRAFT_PSD_CORPUS` when set (a
 /// PhotoCraft checkout's `corpus` directory), else `corpus/` at the repository root.
 #[cfg(feature = "corpus")]
+fn corpus_root() -> std::path::PathBuf {
+    std::env::var_os("CRAFT_PSD_CORPUS").map_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus"), std::path::PathBuf::from)
+}
+
+/// A directory of the real-file corpus (feature `corpus`).
+#[cfg(feature = "corpus")]
 fn corpus_dir(sub: &str) -> std::path::PathBuf {
-    let root = std::env::var_os("CRAFT_PSD_CORPUS")
-        .map_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus"), std::path::PathBuf::from);
-    root.join(sub)
+    corpus_root().join(sub)
 }
 
 /// The self dev-dependency builds these tests with `test-support`, the feature that gates

@@ -1,0 +1,16 @@
+# Synthetic smoke baselines: one row per case in corpus_harness::synthetic_cases, same columns as surface-baselines.tsv.
+# Regenerate with: cargo test --features corpus --test it regenerate_corpus_baselines -- --ignored
+smoke	flat-rgb8.psd	PSD	RGB	8	3	2	0	ok	RGB-8	yes	-	1d8de31e99965fc3	0	0	-
+smoke	flat-rgb16.psb	PSB	RGB	16	3	2	0	ok	RGB-16	yes	-	7a0d8c87fc5331f6	0	0	-
+smoke	flat-rgb32.psd	PSD	RGB	32	2	2	0	ok	RGB-16	no	bit_depth_reduced,colorspace_converted	780076adaf97cca5	0	0	-
+smoke	flat-gray8.psd	PSD	Grayscale	8	3	2	0	ok	gray-8	yes	-	9b6490fa07624779	0	0	-
+smoke	flat-cmyk8.psd	PSD	CMYK	8	2	2	0	ok	CMYK-8	yes	-	a3e0e9c3a5438595	0	0	-
+smoke	flat-indexed8.psd	PSD	Indexed	8	2	2	0	ok	indexed-8	yes	-	4d1b3a7f9dc5597c	0	0	-
+smoke	flat-bitmap1.psd	PSD	Bitmap	1	2	2	0	ok	gray-8	no	bit_depth_converted	668d3a648f65655d	0	0	-
+smoke	flat-lab8.psd	PSD	Lab	8	2	2	0	ok	RGB-8	no	colorspace_converted	631992d084bab502	0	0	-
+smoke	flat-duotone8.psd	PSD	Duotone	8	2	2	0	ok	gray-8	no	colorspace_converted	4d1b3a7f9dc5597c	0	0	-
+smoke	flat-multichannel16.psd	PSD	Multichannel	16	2	2	0	unsupported	-	-	unsupported_colorspace	-	0	0	-
+smoke	layered-rgb8.psd	PSD	RGB	8	24	16	39	ok	RGBA-8	no	layer_effects_dropped,layers_flattened	eb7d7356125f4329	39	0	-
+smoke	layered-rgb16-psb.psb	PSB	RGB	16	24	16	39	ok	RGBA-16	no	layer_effects_dropped,layers_flattened	9e1369bc773c40d7	39	0	-
+smoke	layered-duotone8.psd	PSD	Duotone	8	24	16	39	ok	gray+alpha-8	no	colorspace_converted,layer_effects_dropped,layers_flattened	309ee8be93a1e715	0	39	unsupported_colorspace:39
+smoke	small-rgb8.psd	PSD	RGB	8	4	3	4	ok	RGBA-8	no	layers_flattened	56e4f1532bb953b1	4	0	-

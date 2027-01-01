@@ -106,11 +106,31 @@ local two-line `hostile_divisor()` helper in `src/lazy.rs` reading
 `CRAFT_HOSTILE_DIVISOR` (default 8, matching the upstream CI fast path; the upstream
 nightly sets 1). The test logic is unchanged.
 
-### 5. Corpus location
+### 5. Corpus location and harness
 
 `tests/it/main.rs`'s `corpus_dir` default changed from `../../corpus` (upstream workspace
 root) to `corpus` at this repository's root. The `CRAFT_PSD_CORPUS` environment variable
 is unchanged.
+
+The upstream fetch mechanism (PhotoCraft's `cargo xtask corpus`, pins in
+`xtask/src/corpus_pins.rs`) is replaced by `scripts/fetch-corpus.sh` and the committed
+SHA-256 manifests under `scripts/corpus/`. The script pins the upstream commits
+(`storytold/photocraft-corpus` `photoshop/`, `psd-tools/psd-tools` `tests/psd_files`,
+`Agamnentzar/ag-psd` `test/`, the mixed `psd` subset, and the `atn` action sets),
+downloads the tarballs of those commits, verifies every manifest entry including the
+licence/notice extras, and installs into the gitignored `corpus/` (or
+`$CRAFT_PSD_CORPUS` / `--dest`). It is idempotent and has a network-free `--check`
+mode. Corpus files are never committed.
+
+`tests/it/corpus.rs` (an upstream test file) was extended with metadata baselines
+(`tests/corpus/metadata-baselines.tsv`), `eikopixel` surface projection baselines
+(`tests/corpus/surface-baselines.tsv`), and coverage of the `photoshop` and `ag-psd`
+corpora in the parse/byte-stable test. The shared inspection code is in
+`tests/it/corpus_harness.rs`; `tests/it/corpus_smoke.rs` runs synthetic `testgen`
+fixtures against `tests/corpus/smoke-baselines.tsv` in the normal test suite, so the
+harness is exercised without a corpus or network. Corpus documentation is in
+`docs/corpus.md`. Corpus licensing is recorded in `NOTICE`; the fetched trees keep
+their upstream `LICENSE`/`NOTICE` files next to the files.
 
 ### 6. Added files (not in upstream crate)
 
@@ -120,6 +140,16 @@ is unchanged.
 * `src/loss.rs` — stable `LossReport` codes and `has_loss`.
 * `tests/it/eikopixel.rs` — projection tests built from real `PsdBuilder` output and
   hand-encoded `PsdFile` bytes.
+* `scripts/fetch-corpus.sh` and `scripts/corpus/*.sha256` — deterministic corpus fetch
+  script and the SHA-256 manifests for the pinned upstreams (`photoshop`, `psd-tools`,
+  `ag-psd`, `psd`, `atn`), modeled on Photocraft's `xtask/src/corpus_pins.rs`.
+* `tests/it/corpus_harness.rs` — shared metadata/round-trip/surface-projection
+  inspection and baseline row format for the corpus and smoke tests.
+* `tests/it/corpus_smoke.rs` — always-on synthetic smoke tests for the corpus harness.
+* `tests/corpus/metadata-baselines.tsv`, `tests/corpus/surface-baselines.tsv`,
+  `tests/corpus/smoke-baselines.tsv` — committed corpus baselines (paths, hashes and
+  projection summaries only; no corpus files).
+* `docs/corpus.md` — corpus fetch, layout, baseline and licence documentation.
 * `Cargo.toml`, `Cargo.lock`, `.gitignore`, `rustfmt.toml`, `clippy.toml`,
   `.github/workflows/ci.yml`.
 * `README.md`, `PROVENANCE.md`, `NOTICE`, `LICENSE` (BSD-2-Clause), and the preserved
