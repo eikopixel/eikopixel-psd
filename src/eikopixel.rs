@@ -710,7 +710,7 @@ fn surface_rgb8_from_rgba(image: RgbaImage) -> Result<Surface, LossReport> {
     let n = pixel_count(image.width, image.height)?;
     check_rgba_len(&image, n)?;
     let mut out = reserve_vec::<u8>(packed_len(n, 3)?)?;
-    for pixel in image.data.chunks_exact(4) {
+    for pixel in image.data.as_chunks::<4>().0 {
         out.extend_from_slice(&pixel[..3]);
     }
     Surface::from_rgb8(image.width, image.height, out)
@@ -720,7 +720,7 @@ fn surface_gray8_from_rgba(image: RgbaImage) -> Result<Surface, LossReport> {
     let n = pixel_count(image.width, image.height)?;
     check_rgba_len(&image, n)?;
     let mut out = reserve_vec::<u8>(n)?;
-    for pixel in image.data.chunks_exact(4) {
+    for pixel in image.data.as_chunks::<4>().0 {
         out.push(pixel[0]);
     }
     Surface::from_gray8(image.width, image.height, out)
@@ -730,7 +730,7 @@ fn surface_gray_alpha8_from_rgba(image: RgbaImage) -> Result<Surface, LossReport
     let n = pixel_count(image.width, image.height)?;
     check_rgba_len(&image, n)?;
     let mut out = reserve_vec::<u8>(packed_len(n, 2)?)?;
-    for pixel in image.data.chunks_exact(4) {
+    for pixel in image.data.as_chunks::<4>().0 {
         out.extend_from_slice(&[pixel[0], pixel[3]]);
     }
     Surface::from_gray_alpha8(image.width, image.height, out)
@@ -1040,13 +1040,13 @@ fn surface_pixels(surface: &Surface, n: usize) -> Result<(ColorMode, u16, PixelD
     match surface.color_type {
         ColorType::Rgba8 => {
             let px = surface.rgba8_pixels()?;
-            let opaque = px.chunks_exact(4).all(|p| p[3] == 255);
+            let opaque = px.as_chunks::<4>().0.iter().all(|p| p[3] == 255);
             Ok((ColorMode::Rgb, 8, PixelData::Rgba8(px.to_vec()), !opaque))
         }
         ColorType::Rgb8 => {
             let px = surface.rgb8_pixels()?;
             let mut out = reserve_vec::<u8>(packed_len(n, 4)?)?;
-            for p in px.chunks_exact(3) {
+            for p in px.as_chunks::<3>().0 {
                 out.extend_from_slice(&[p[0], p[1], p[2], 255]);
             }
             Ok((ColorMode::Rgb, 8, PixelData::Rgba8(out), false))
@@ -1061,20 +1061,20 @@ fn surface_pixels(surface: &Surface, n: usize) -> Result<(ColorMode, u16, PixelD
         }
         ColorType::GrayAlpha8 => {
             let px = surface.gray_alpha8_pixels()?;
-            let opaque = px.chunks_exact(2).all(|p| p[1] == 255);
+            let opaque = px.as_chunks::<2>().0.iter().all(|p| p[1] == 255);
             Ok((ColorMode::Grayscale, 8, PixelData::GrayA8(px.to_vec()), !opaque))
         }
         ColorType::Rgba16 => {
             let px = surface.rgba16_pixels()?;
             let samples = u16_samples(px)?;
-            let opaque = samples.chunks_exact(4).all(|p| p[3] == 65535);
+            let opaque = samples.as_chunks::<4>().0.iter().all(|p| p[3] == 65535);
             Ok((ColorMode::Rgb, 16, PixelData::Rgba16(samples), !opaque))
         }
         ColorType::Rgb16 => {
             let px = surface.rgb16_pixels()?;
             let samples = u16_samples(px)?;
             let mut out = reserve_vec::<u16>(packed_len(n, 4)?)?;
-            for p in samples.chunks_exact(3) {
+            for p in samples.as_chunks::<3>().0 {
                 out.extend_from_slice(&[p[0], p[1], p[2], 65535]);
             }
             Ok((ColorMode::Rgb, 16, PixelData::Rgba16(out), false))
@@ -1091,13 +1091,13 @@ fn surface_pixels(surface: &Surface, n: usize) -> Result<(ColorMode, u16, PixelD
         ColorType::GrayAlpha16 => {
             let px = surface.gray_alpha16_pixels()?;
             let samples = u16_samples(px)?;
-            let opaque = samples.chunks_exact(2).all(|p| p[1] == 65535);
+            let opaque = samples.as_chunks::<2>().0.iter().all(|p| p[1] == 65535);
             Ok((ColorMode::Grayscale, 16, PixelData::GrayA16(samples), !opaque))
         }
         ColorType::Cmyk8 => {
             let px = surface.cmyk8_pixels()?;
             let mut out = reserve_vec::<u8>(packed_len(n, 5)?)?;
-            for p in px.chunks_exact(4) {
+            for p in px.as_chunks::<4>().0 {
                 out.extend_from_slice(p);
                 out.push(255);
             }
@@ -1109,7 +1109,7 @@ fn surface_pixels(surface: &Surface, n: usize) -> Result<(ColorMode, u16, PixelD
 
 fn u16_samples(bytes: &[u8]) -> Result<Vec<u16>, LossReport> {
     let mut out = reserve_vec::<u16>(bytes.len() / 2)?;
-    for pair in bytes.chunks_exact(2) {
+    for pair in bytes.as_chunks::<2>().0 {
         out.push(u16::from_be_bytes([pair[0], pair[1]]));
     }
     Ok(out)
