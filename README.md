@@ -246,32 +246,48 @@ but it is not a rendering engine:
 |---|---|---|
 | `eikopixel` | yes | `pub mod eikopixel`, `pub mod loss`; adds the optional `eikopixel = "0.2.0"` dependency. With `--no-default-features` the crate builds standalone without `eikopixel`. |
 | `serde` | no | `Serialize`/`Deserialize` derives on core format types (`serde` optional dep). |
-| `corpus` | no | Real-file corpus tests (opt-in; fail when the corpus is absent). |
+| `corpus` | no | Real-file corpus tests (opt-in; fail when the corpus is absent; fetched by `scripts/fetch-corpus.sh`). |
 | `test-support` | no | `fixtures` and `testgen` test-data generators for tests of crates that read PSD files. |
 | `testgen` | no | Former name of `test-support`. |
 
 ## Corpus
 
-Real Photoshop files are **not** vendored into this repository. The corpus tests are the
-ones from upstream `craft-psd`:
-
-* `storytold/photocraft-corpus` (`photoshop/`, 262 PSDs, commit `5a875c6`, MIT OR
-  Apache-2.0);
-* `psd-tools` `tests/psd_files` (309 PSDs, commit `96eb134`, MIT, Copyright Kota
-  Yamaguchi);
-* `ag-psd` `test/` (170 PSDs, commit `3870496`, MIT, Copyright Agamnentzar);
-* action sets under `atn/`.
-
-Place the corpus at `corpus/` in the repository root (with subdirectories `psd/`,
-`psd-tools/`, `atn/` as upstream expects), or point `CRAFT_PSD_CORPUS` at a PhotoCraft
-checkout's `corpus` directory, then run:
+Real Photoshop files are **not** vendored into this repository, and normal
+`cargo test` neither loads nor downloads them. The opt-in corpus tests (feature
+`corpus`) read the pinned real-file corpus from `corpus/` at the repository root
+(gitignored), or from `$CRAFT_PSD_CORPUS` when set. Fetch it with the deterministic,
+idempotent script, which pins the upstream commits and verifies every file against the
+SHA-256 manifests in `scripts/corpus/`:
 
 ```sh
-cargo test --features corpus
+scripts/fetch-corpus.sh            # fetch every missing or stale corpus
+scripts/fetch-corpus.sh --check    # verify an existing tree; no network, no writes
+cargo test --features corpus       # run the real-file corpus tests
 ```
 
-Without the corpus, leave the `corpus` feature off. The corpus files keep their own
-licences and notices; none are copied into this crate.
+| Corpus dir | Upstream | Commit | Content | Licence |
+|---|---|---|---|---|
+| `corpus/photoshop` | `storytold/photocraft-corpus` `photoshop/` | `5a875c6fffc8746d406af1e2d905843522093a54` | 262 PSDs | MIT OR Apache-2.0 |
+| `corpus/psd-tools` | `psd-tools/psd-tools` `tests/psd_files` | `96eb134c17b2c65edf4c4151c0f00b802ada86c2` | 309 PSD/PSB | MIT, Kota Yamaguchi |
+| `corpus/ag-psd` | `Agamnentzar/ag-psd` `test/` | `387049670cb89b88fb8fe1b7c01aeacf98dd2e3b` | 173 PSD/PSB | MIT, Agamnentzar |
+| `corpus/psd` | mixed subset of the `psd-tools` and `ag-psd` pins | same two commits | 170 PSD/PSB | MIT |
+| `corpus/atn` | seven action-set repositories | see `scripts/fetch-corpus.sh --help` | 16 `.atn` | MIT / BSD / Unlicense |
+
+The fetched files keep their upstream licences: the script copies each upstream's
+`LICENSE`/`NOTICE`/`README` next to them, lists those files in the manifests, and writes
+a `SOURCES.md` with the pins; none are copied into this crate or its package. The
+corpus tests cover byte-stable parse/round-trip and metadata baselines for every PSD
+in `photoshop`, `psd-tools`, `ag-psd` and `psd`
+(`tests/corpus/metadata-baselines.tsv`), plus `eikopixel` surface projection baselines
+(`tests/corpus/surface-baselines.tsv`: every `photoshop` file and a representative
+sample of the other corpora, with loss codes and pixel digests). Unsupported
+projections and the known-bad upstream file are explicit baseline rows and reported,
+not silently skipped. Without a corpus, the always-on synthetic smoke tests in
+`tests/it/corpus_smoke.rs` exercise the same harness using `testgen` fixtures and
+`tests/corpus/smoke-baselines.tsv`.
+
+See [`docs/corpus.md`](docs/corpus.md) for the script options, manifest and baseline
+formats, layout, and how to move a pin and regenerate the baselines.
 
 ## Building and testing
 
@@ -296,6 +312,9 @@ cargo check --no-default-features --lib   # standalone, without the eikopixel pr
   `PROVENANCE.md`.
 * `#![forbid(unsafe_code)]` is kept, as are the upstream crate-level clippy denials.
 * The core byte-slice API builds for `wasm32`; `rayon` is used only on non-wasm targets.
+* The normal suite includes the synthetic corpus-harness smoke tests; the real-file
+  corpus tests run with `cargo test --features corpus` after `scripts/fetch-corpus.sh`
+  (see [Corpus](#corpus)).
 
 ## Provenance and attribution
 
