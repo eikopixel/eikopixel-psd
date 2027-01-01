@@ -1,0 +1,53 @@
+[package]
+name = "eikopixel-psd"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+authors = ["Ribose Inc. <open.source@ribose.com>"]
+license = "BSD-2-Clause"
+repository = "https://github.com/eikopixel/eikopixel-psd"
+description = "Eikogram PSD/PSB format model: lossless Adobe Photoshop PSD and PSB reader/writer, layers, surfaces and PSD->Surface projection (clean adoption of craft-psd from craft-libs)"
+keywords = ["psd", "psb", "photoshop", "image", "eikopixel"]
+categories = ["multimedia::images", "parser-implementations"]
+
+[features]
+default = ["eikopixel"]
+# The `eikopixel` raster super-model projection (`pub mod eikopixel`).
+eikopixel = ["dep:eikopixel"]
+# Real-file corpus tests (opt-in). Fail when the corpus is missing.
+corpus = []
+serde = ["dep:serde"]
+# `fixtures` and `testgen`: test-data generators for the tests of crates that read PSD files.
+test-support = []
+# The former name of `test-support`.
+testgen = ["test-support"]
+
+[dependencies]
+# The raster super-model lives in its own repository (eikopixel/eikopixel)
+# and is consumed from crates.io.
+eikopixel = { version = "0.2.0", optional = true }
+thiserror = "2"
+# zlib-rs is the backend the code was measured and byte-compared with in PhotoCraft.
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+encoding_rs = "0.8"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rayon = "1"
+
+[dev-dependencies]
+proptest = "1.7"
+# Self dev-dependency so integration tests see `fixtures` and `testgen`
+# (the same pattern as upstream craft-psd).
+eikopixel-psd = { path = ".", features = ["test-support"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+while_float = "deny"
+dbg_macro = "warn"
+todo = "warn"
